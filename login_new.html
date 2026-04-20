@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - PasswordHub</title>
+  <link rel="stylesheet" href="auth_new.css">
+</head>
+<body>
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+
+  <nav class="topbar">
+    <a href="index.html" class="brand">Password<span>Hub</span></a>
+    <div class="top-actions">
+      <a href="index.html" class="ghost-btn">&larr; กลับหน้าแรก</a>
+      <a href="register.html" class="primary-btn">Register</a>
+    </div>
+  </nav>
+
+  <main class="auth-page">
+    <section class="auth-card">
+      <div class="auth-left">
+        <div class="badge">Secure Sign In</div>
+        <h1>เข้าสู่ระบบ</h1>
+        <p class="subtitle">
+          เข้าสู่ระบบเพื่อใช้งาน PasswordHub Password Manager,
+          MFA และจัดการบัญชีของคุณ
+        </p>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <span>&#x1F5C4;&#xFE0F;</span>
+            <div>
+              <h3>Database จริงบน Server</h3>
+              <p>ข้อมูลเก็บใน database.json ที่ server (ไฟล์จริง ไม่ใช่ browser)</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span>&#x1F510;</span>
+            <div>
+              <h3>bcrypt Password Hashing</h3>
+              <p>รหัสผ่านเข้ารหัสด้วย bcrypt (cost 10) ก่อนเก็บลง DB</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span>&#x1F6E1;&#xFE0F;</span>
+            <div>
+              <h3>Session Cookie</h3>
+              <p>ใช้ httpOnly session cookie ป้องกัน XSS</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-box">
+          <h3>บัญชีตัวอย่างสำหรับทดสอบ</h3>
+          <p><strong>Username:</strong> admin</p>
+          <p><strong>Password:</strong> @uKiT68004235</p>
+        </div>
+      </div>
+
+      <div class="auth-right">
+        <form class="form-box" id="loginForm">
+          <h2>Login</h2>
+
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="กรอกชื่อผู้ใช้" required>
+
+          <label for="loginPassword">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="loginPassword" placeholder="กรอกรหัสผ่าน" required>
+            <button type="button" class="eye-btn" onclick="togglePassword('loginPassword', this)">&#x1F441;</button>
+          </div>
+
+          <div id="loginMessage" class="login-message"></div>
+
+          <button type="submit" class="submit-btn">Sign In</button>
+
+          <p class="switch-text">
+            ยังไม่มีบัญชี? <a href="register.html">สมัครสมาชิก</a>
+          </p>
+        </form>
+
+        <!-- MFA Step -->
+        <div class="form-box mfa-step" id="mfaStep" style="display:none">
+          <div class="mfa-step-icon">&#x1F510;</div>
+          <h2>ยืนยันตัวตน MFA</h2>
+          <p class="mfa-step-desc">กรอกรหัส 6 หลักจากแอป Authenticator</p>
+
+          <div class="mfa-code-inputs">
+            <input type="text" maxlength="1" inputmode="numeric" class="mfa-digit">
+            <input type="text" maxlength="1" inputmode="numeric" class="mfa-digit">
+            <input type="text" maxlength="1" inputmode="numeric" class="mfa-digit">
+            <div class="mfa-digit-sep"></div>
+            <input type="text" maxlength="1" inputmode="numeric" class="mfa-digit">
+            <input type="text" maxlength="1" inputmode="numeric" class="mfa-digit">
+            <input type="text" maxlength="1" inputmode="numeric" class="mfa-digit">
+          </div>
+
+          <div id="mfaMessage" class="login-message"></div>
+          <button type="button" class="submit-btn" id="mfaVerifyBtn">ยืนยันรหัส MFA</button>
+          <button type="button" class="social-btn" onclick="location.reload()">&larr; กลับ</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="auth.js"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var msg = document.getElementById('loginMessage');
+      var user = document.getElementById('username').value.trim();
+      var pw = document.getElementById('loginPassword').value;
+      if (!user || !pw) return showMsg(msg, 'กรุณากรอกข้อมูลให้ครบ', 'error');
+
+      var res = await loginUser(user, pw);
+      if (!res.ok) return showMsg(msg, res.msg, 'error');
+
+      if (res.needMFA) {
+        document.getElementById('loginForm').style.display = 'none';
+        document.getElementById('mfaStep').style.display = 'block';
+        document.querySelector('.mfa-digit').focus();
+        return;
+      }
+
+      showMsg(msg, res.msg, 'success');
+      setTimeout(function () { window.location.href = 'index.html'; }, 500);
+    });
+
+    // MFA digit inputs
+    var digits = document.querySelectorAll('.mfa-digit');
+    digits.forEach(function (input) {
+      input.addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g, '');
+        if (this.value) {
+          var next = this.nextElementSibling;
+          if (next && next.classList.contains('mfa-digit-sep')) next = next.nextElementSibling;
+          if (next && next.classList.contains('mfa-digit')) next.focus();
+        }
+      });
+      input.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Backspace' && !this.value) {
+          var prev = this.previousElementSibling;
+          if (prev && prev.classList.contains('mfa-digit-sep')) prev = prev.previousElementSibling;
+          if (prev && prev.classList.contains('mfa-digit')) { prev.focus(); prev.value = ''; }
+        }
+        if (ev.key === 'Enter') document.getElementById('mfaVerifyBtn').click();
+      });
+      input.addEventListener('paste', function (ev) {
+        ev.preventDefault();
+        var paste = (ev.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+        digits.forEach(function (d, i) { d.value = paste[i] || ''; });
+      });
+    });
+
+    document.getElementById('mfaVerifyBtn').addEventListener('click', async function () {
+      var msg = document.getElementById('mfaMessage');
+      var code = '';
+      digits.forEach(function (d) { code += d.value; });
+      if (code.length !== 6) return showMsg(msg, 'กรุณากรอกรหัส 6 หลักให้ครบ', 'error');
+
+      var res = await verifyMFALogin(null, code);
+      showMsg(msg, res.msg, res.ok ? 'success' : 'error');
+      if (res.ok) setTimeout(function () { window.location.href = 'index.html'; }, 500);
+      else { digits.forEach(function (d) { d.value = ''; }); digits[0].focus(); }
+    });
+  </script>
+</body>
+</html>

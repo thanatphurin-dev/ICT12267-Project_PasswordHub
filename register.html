@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - PasswordHub</title>
+  <link rel="stylesheet" href="auth_new.css">
+</head>
+<body>
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+
+  <nav class="topbar">
+    <a href="index.html" class="brand">Password<span>Hub</span></a>
+    <div class="top-actions">
+      <a href="index.html" class="ghost-btn">&larr; กลับหน้าแรก</a>
+      <a href="login_new.html" class="primary-btn">Login</a>
+    </div>
+  </nav>
+
+  <main class="auth-page">
+    <section class="auth-card">
+      <div class="auth-left">
+        <div class="badge">Create New Account</div>
+        <h1>สมัครสมาชิก</h1>
+        <p class="subtitle">
+          สร้างบัญชีเพื่อใช้งาน PasswordHub อย่างเต็มรูปแบบ
+          ข้อมูลของคุณจะถูกเก็บใน database ของ server แบบปลอดภัย
+        </p>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <span>&#x1F4AA;</span>
+            <div>
+              <h3>ตรวจสอบความแข็งแรง</h3>
+              <p>แสดงความแข็งแรงของรหัสผ่านขณะพิมพ์</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span>&#x1F510;</span>
+            <div>
+              <h3>รองรับ MFA</h3>
+              <p>เปิดใช้ TOTP Multi-Factor ได้ในหน้า Profile</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span>&#x1F680;</span>
+            <div>
+              <h3>Password Manager</h3>
+              <p>Vault เก็บรหัสผ่าน เข้ารหัส AES-256-GCM บน server</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-right">
+        <form class="form-box" id="registerForm">
+          <h2>Register</h2>
+
+          <label for="regUsername">Username</label>
+          <input type="text" id="regUsername" placeholder="ตั้งชื่อผู้ใช้ (3 ตัวขึ้นไป)" required>
+
+          <label for="regEmail">Email</label>
+          <input type="email" id="regEmail" placeholder="example@email.com" required>
+
+          <label for="regPassword">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="regPassword" placeholder="ตั้งรหัสผ่าน (8 ตัวขึ้นไป)" required>
+            <button type="button" class="eye-btn" onclick="togglePassword('regPassword', this)">&#x1F441;</button>
+          </div>
+          <div class="strength-bar-wrap"><div class="strength-bar" id="strengthBar"></div></div>
+          <div class="strength-text" id="strengthText"></div>
+
+          <label for="regConfirm">Confirm Password</label>
+          <div class="password-wrap">
+            <input type="password" id="regConfirm" placeholder="ยืนยันรหัสผ่านอีกครั้ง" required>
+            <button type="button" class="eye-btn" onclick="togglePassword('regConfirm', this)">&#x1F441;</button>
+          </div>
+
+          <label class="check-inline agree">
+            <input type="checkbox" id="agreeTerms"> ฉันยอมรับเงื่อนไขการใช้งาน
+          </label>
+
+          <div id="regMessage" class="login-message"></div>
+          <button type="submit" class="submit-btn">Create Account</button>
+
+          <p class="switch-text">
+            มีบัญชีอยู่แล้ว? <a href="login_new.html">เข้าสู่ระบบ</a>
+          </p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="auth.js"></script>
+  <script>
+    var regPw = document.getElementById('regPassword');
+    var bar = document.getElementById('strengthBar');
+    var stxt = document.getElementById('strengthText');
+
+    regPw.addEventListener('input', function () {
+      var pw = this.value, score = 0;
+      if (pw.length >= 8) score++;
+      if (pw.length >= 12) score++;
+      if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
+      if (/\d/.test(pw)) score++;
+      if (/[^A-Za-z0-9]/.test(pw)) score++;
+      var levels = [
+        { label: '', color: 'transparent', w: '0%' },
+        { label: 'อ่อนแอมาก', color: '#ff4868', w: '20%' },
+        { label: 'อ่อนแอ', color: '#ff8c42', w: '40%' },
+        { label: 'ปานกลาง', color: '#ffb84d', w: '60%' },
+        { label: 'แข็งแรง', color: '#5fe1a8', w: '80%' },
+        { label: 'แข็งแรงมาก', color: '#2ee06b', w: '100%' }
+      ];
+      var l = levels[score];
+      bar.style.width = l.w; bar.style.background = l.color;
+      stxt.textContent = pw ? l.label : ''; stxt.style.color = l.color;
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var msg = document.getElementById('regMessage');
+      var username = document.getElementById('regUsername').value.trim();
+      var email = document.getElementById('regEmail').value.trim();
+      var pw = document.getElementById('regPassword').value;
+      var confirm = document.getElementById('regConfirm').value;
+      var agree = document.getElementById('agreeTerms').checked;
+
+      if (username.length < 3) return showMsg(msg, 'ชื่อผู้ใช้ต้องมีอย่างน้อย 3 ตัวอักษร', 'error');
+      if (pw.length < 8) return showMsg(msg, 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร', 'error');
+      if (pw !== confirm) return showMsg(msg, 'รหัสผ่านไม่ตรงกัน', 'error');
+      if (!agree) return showMsg(msg, 'กรุณายอมรับเงื่อนไขการใช้งาน', 'error');
+
+      var res = await registerUser(username, email, pw);
+      showMsg(msg, res.msg, res.ok ? 'success' : 'error');
+
+      if (res.ok) {
+        setTimeout(function () { window.location.href = 'profile_new.html'; }, 700);
+      }
+    });
+  </script>
+</body>
+</html>

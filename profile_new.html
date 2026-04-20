@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - PasswordHub</title>
+  <link rel="stylesheet" href="auth_new.css">
+</head>
+<body>
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+
+  <nav class="topbar">
+    <a href="index.html" class="brand">Password<span>Hub</span></a>
+    <div class="top-actions">
+      <a href="index.html" class="ghost-btn">หน้าแรก</a>
+      <button type="button" class="primary-btn button-reset" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <main class="profile-page">
+    <section class="profile-card">
+      <div class="profile-header">
+        <div class="avatar" id="avatarLetter">?</div>
+        <div>
+          <div class="badge">User Profile</div>
+          <h1>Welcome, <span id="profileName">&mdash;</span></h1>
+          <p class="subtitle">จัดการบัญชีและตั้งค่าความปลอดภัย</p>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+        <div class="info-card">
+          <h3>&#x1F464; ข้อมูลบัญชี</h3>
+          <p><strong>Username:</strong> <span id="infoUser">&mdash;</span></p>
+          <p><strong>Email:</strong> <span id="infoEmail">&mdash;</span></p>
+          <p><strong>สมัครเมื่อ:</strong> <span id="infoDate">&mdash;</span></p>
+          <p><strong>MFA:</strong> <span id="infoMFA" class="mfa-badge off">ปิดอยู่</span></p>
+        </div>
+
+        <div class="info-card mfa-card">
+          <h3>&#x1F510; Multi-Factor Authentication</h3>
+
+          <div id="mfaOff">
+            <p>เพิ่มความปลอดภัยด้วย MFA เมื่อเปิดใช้ ระบบจะขอรหัส 6 หลักจาก Authenticator App ทุกครั้งที่ล็อกอิน</p>
+            <button type="button" class="primary-btn full-btn" style="margin-top:16px" onclick="startMFASetup()">เปิดใช้ MFA</button>
+          </div>
+
+          <div id="mfaSetup" style="display:none">
+            <p style="margin-bottom:12px">สแกน QR ด้วย <strong>Google Authenticator</strong> หรือกรอก Secret Key ด้วยตัวเอง</p>
+
+            <div id="mfaQR" style="text-align:center;margin:12px 0"></div>
+
+            <div class="secret-box">
+              <label>Secret Key</label>
+              <div class="secret-key-wrap">
+                <code id="mfaSecretDisplay">&mdash;</code>
+                <button type="button" class="copy-btn" onclick="copySecret()">Copy</button>
+              </div>
+            </div>
+
+            <div class="totp-live">
+              <label>รหัสปัจจุบัน (สำหรับทดสอบ)</label>
+              <div class="totp-code" id="liveTOTP">------</div>
+              <div class="totp-timer"><div class="totp-timer-bar" id="totpTimerBar"></div></div>
+            </div>
+
+            <label style="display:block;margin-top:16px;font-weight:bold">กรอกรหัส 6 หลักเพื่อยืนยัน</label>
+            <input type="text" id="mfaConfirmCode" maxlength="6" inputmode="numeric" placeholder="000000" class="mfa-confirm-input">
+            <div id="mfaSetupMsg" class="login-message"></div>
+            <button type="button" class="primary-btn full-btn" style="margin-top:12px" onclick="confirmSetup()">ยืนยันเปิดใช้ MFA</button>
+            <button type="button" class="ghost-btn full-btn" style="margin-top:8px" onclick="cancelSetup()">ยกเลิก</button>
+          </div>
+
+          <div id="mfaOn" style="display:none">
+            <div class="mfa-active-badge">&#x2705; MFA เปิดใช้งานอยู่</div>
+            <p>บัญชีของคุณได้รับการปกป้องด้วย TOTP</p>
+            <button type="button" class="danger-btn full-btn" style="margin-top:16px" onclick="handleDisableMFA()">ปิด MFA</button>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h3>&#x1F517; เมนูลัด</h3>
+          <div class="quick-actions">
+            <a href="index.html#generator" class="ghost-btn full-btn">สร้าง Password</a>
+            <a href="index.html#checker" class="ghost-btn full-btn">เช็กความแข็งแรง</a>
+            <a href="index.html#manager" class="ghost-btn full-btn">Password Manager</a>
+            <a href="index.html#mfa" class="ghost-btn full-btn">เรียนรู้ MFA</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="auth.js"></script>
+  <script>
+    var currentUser = null;
+    var setupSecret = null;
+    var totpInterval = null;
+
+    async function loadProfile() {
+      currentUser = await getCurrentUser();
+      if (!currentUser) { window.location.href = 'login_new.html'; return; }
+
+      document.getElementById('profileName').textContent = currentUser.username;
+      document.getElementById('avatarLetter').textContent = currentUser.username.charAt(0).toUpperCase();
+      document.getElementById('infoUser').textContent = currentUser.username;
+      document.getElementById('infoEmail').textContent = currentUser.email || '\u2014';
+      document.getElementById('infoDate').textContent = currentUser.createdAt
+        ? new Date(currentUser.createdAt).toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' })
+        : '\u2014';
+
+      var badge = document.getElementById('infoMFA');
+      if (currentUser.mfaEnabled) {
+        badge.textContent = 'เปิดใช้งาน'; badge.className = 'mfa-badge on';
+        document.getElementById('mfaOff').style.display = 'none';
+        document.getElementById('mfaSetup').style.display = 'none';
+        document.getElementById('mfaOn').style.display = 'block';
+      } else {
+        badge.textContent = 'ปิดอยู่'; badge.className = 'mfa-badge off';
+        document.getElementById('mfaOff').style.display = 'block';
+        document.getElementById('mfaSetup').style.display = 'none';
+        document.getElementById('mfaOn').style.display = 'none';
+      }
+    }
+
+    async function startMFASetup() {
+      var res = await setupMFA();
+      if (!res.ok) { alert(res.msg || 'ไม่สามารถสร้าง MFA ได้'); return; }
+      setupSecret = res.secret;
+
+      document.getElementById('mfaSecretDisplay').textContent = res.secret.match(/.{1,4}/g).join(' ');
+      document.getElementById('mfaQR').innerHTML = '<img src="' + res.qr + '" alt="QR Code" style="max-width:200px;border-radius:12px;background:#fff;padding:10px">';
+      document.getElementById('mfaOff').style.display = 'none';
+      document.getElementById('mfaSetup').style.display = 'block';
+      startTOTPLive();
+    }
+
+    async function cancelSetup() {
+      await disableMFA();
+      stopTOTPLive();
+      document.getElementById('mfaSetup').style.display = 'none';
+      document.getElementById('mfaOff').style.display = 'block';
+    }
+
+    async function confirmSetup() {
+      var code = document.getElementById('mfaConfirmCode').value.trim();
+      var msg = document.getElementById('mfaSetupMsg');
+      if (code.length !== 6) return showMsg(msg, 'กรุณากรอกรหัส 6 หลัก', 'error');
+
+      var res = await confirmEnableMFA(code);
+      showMsg(msg, res.msg, res.ok ? 'success' : 'error');
+      if (res.ok) {
+        stopTOTPLive();
+        setTimeout(loadProfile, 800);
+      }
+    }
+
+    async function handleDisableMFA() {
+      if (confirm('คุณต้องการปิด MFA หรือไม่?')) {
+        await disableMFA();
+        loadProfile();
+      }
+    }
+
+    function startTOTPLive() { updateTOTP(); totpInterval = setInterval(updateTOTP, 1000); }
+    function stopTOTPLive() { if (totpInterval) clearInterval(totpInterval); }
+
+    async function updateTOTP() {
+      if (!setupSecret) return;
+      var code = await computeTOTP(setupSecret);
+      var el = document.getElementById('liveTOTP');
+      if (el) el.textContent = code.substr(0, 3) + ' ' + code.substr(3);
+      var sec = 30 - (Math.floor(Date.now() / 1000) % 30);
+      var pct = (sec / 30) * 100;
+      var tbar = document.getElementById('totpTimerBar');
+      if (tbar) { tbar.style.width = pct + '%'; tbar.style.background = sec <= 5 ? '#ff4868' : sec <= 10 ? '#ffb84d' : '#5fe1a8'; }
+    }
+
+    function copySecret() {
+      if (!setupSecret) return;
+      navigator.clipboard.writeText(setupSecret).then(function () {
+        var btn = document.querySelector('.copy-btn');
+        btn.textContent = 'Copied!';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+      });
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

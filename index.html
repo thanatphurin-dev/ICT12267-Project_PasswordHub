@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Security Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Cyber Background Layers -->
+  <canvas id="cyberCanvas" class="cyber-canvas"></canvas>
+  <div class="cyber-grid"></div>
+  <div class="bg-grid"></div>
+  <div class="scan-lines"></div>
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="hud-corner hud-tl"></div>
+  <div class="hud-corner hud-tr"></div>
+  <div class="hud-corner hud-bl"></div>
+  <div class="hud-corner hud-br"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+  <div class="cyber-status">
+    <span class="status-dot"></span>
+    <span>SECURE CONNECTION</span>
+    <span class="status-sep">│</span>
+    <span id="cyberClock">00:00:00</span>
+  </div>
+
+  <nav class="navbar">
+  <div class="container nav-wrap">
+    <div class="brand">Password<span>Hub</span></div>
+
+    <div class="nav-center">
+      <a href="#about" class="nav-item">Password คืออะไร</a>
+      <a href="#types" class="nav-item">ประเภท</a>
+      <a href="#tips" class="nav-item">ตั้งรหัสที่ดี</a>
+      <a href="#attacks" class="nav-item">การโจมตี</a>
+
+      <div class="dropdown">
+        <a href="#generator" class="nav-item">
+          Secure Password <span class="arrow">▾</span>
+        </a>
+        <div class="dropdown-menu">
+          <a href="#generator">สร้าง Password</a>
+          <a href="#checker">ตรวจความแข็งแรง</a>
+        </div>
+      </div>
+
+      <a href="#mfa" class="nav-item">MFA</a>
+      <a href="#manager" class="nav-item">Password Manager</a>
+    </div>
+
+    <div class="nav-actions">
+  <a href="login_new.html" class="action-btn action-login" id="loginBtn">Login</a>
+  <a href="register.html" class="action-btn action-register" id="registerBtn">Register</a>
+
+  <div class="profile-menu" id="profileMenu">
+    <div class="profile-btn">
+      <div class="profile-avatar" id="profileAvatar">A</div>
+      <span class="profile-name" id="profileName">User</span>
+    </div>
+
+    <div class="profile-dropdown">
+      <div class="dropdown-user" id="dropdownUser">Logged in</div>
+      <a href="profile_new.html">Profile</a>
+      <a href="#" id="logoutBtn">Logout</a>
+    </div>
+  </div>
+</div>
+  </div>
+</nav>
+
+  <header class="hero">
+    <!-- Floating cyber decorations -->
+    <div class="hero-floating">
+      <div class="float-icon float-1"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/><circle cx="12" cy="16" r="1"/></svg></div>
+      <div class="float-icon float-2"><svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+      <div class="float-icon float-3"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></div>
+      <div class="float-icon float-4"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+      <div class="float-icon float-5"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+    </div>
+
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          <span class="badge-text">SECURITY PLATFORM</span>
+          <span class="badge-ver">v2.0</span>
+        </div>
+
+        <h1 class="hero-title">
+          <span class="hero-line hero-line-1">
+            <span class="hero-label">ปกป้องตัวตนดิจิทัล</span>
+          </span>
+          <span class="hero-line hero-line-2">
+            ด้วย <span class="gradient-text">Password</span>
+          </span>
+          <span class="hero-line hero-line-3">
+            ที่ <span class="gradient-text-2">แข็งแกร่ง</span>
+          </span>
+        </h1>
+
+        <p class="hero-desc">
+          เรียนรู้ทุกเรื่องเกี่ยวกับรหัสผ่าน ตั้งแต่พื้นฐานไปจนถึงเทคนิคขั้นสูง
+          พร้อมเครื่องมือสร้างและตรวจสอบรหัสผ่านแบบเรียลไทม์
+        </p>
+
+        <div class="hero-btns">
+          <a href="#generator" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            สร้าง Password
+          </a>
+          <a href="#checker" class="btn btn-secondary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            เช็กความแข็งแรง
+          </a>
+          <a href="#about" class="btn btn-ghost">
+            เรียนรู้เพิ่มเติม
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left:6px"><path d="M7 17l9.2-9.2M17 17V7.8H7.8"/></svg>
+          </a>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-num" data-target="10">0</span><span class="hero-stat-suffix">B+</span>
+            <span class="hero-stat-label">รหัสที่ถูกเจาะ</span>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat">
+            <span class="hero-stat-num" data-target="80">0</span><span class="hero-stat-suffix">%</span>
+            <span class="hero-stat-label">เกิดจากรหัสอ่อนแอ</span>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat">
+            <span class="hero-stat-num" data-target="12">0</span><span class="hero-stat-suffix">+</span>
+            <span class="hero-stat-label">ตัวอักษรที่แนะนำ</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right side: Interactive Terminal Card -->
+      <div class="hero-card">
+        <div class="hero-card-glow"></div>
+        <div class="mini-screen">
+          <div class="terminal-header">
+            <div class="traffic">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="terminal-title">password-security.sh</span>
+          </div>
+          <div class="terminal-body">
+            <div class="terminal-line">
+              <span class="terminal-prompt">$</span>
+              <span class="terminal-typing" id="terminalTyping">generate --strong --length 16</span>
+            </div>
+            <div class="terminal-output">
+              <div class="demo-label">Generated Password</div>
+              <div class="demo-pass" id="heroPassword">A7#mQ2!pL9@x</div>
+            </div>
+            <div class="terminal-meter">
+              <div class="terminal-meter-label">
+                <span>Strength Analysis</span>
+                <span class="terminal-meter-value">98/100</span>
+              </div>
+              <div class="bar"><div class="fill"></div></div>
+            </div>
+            <div class="terminal-checks">
+              <div class="terminal-check active"><span class="check-icon">&#10003;</span> Uppercase</div>
+              <div class="terminal-check active"><span class="check-icon">&#10003;</span> Lowercase</div>
+              <div class="terminal-check active"><span class="check-icon">&#10003;</span> Numbers</div>
+              <div class="terminal-check active"><span class="check-icon">&#10003;</span> Symbols</div>
+            </div>
+            <div class="terminal-line terminal-result">
+              <span class="terminal-prompt">$</span>
+              <span class="terminal-status">STATUS: <span class="status-secure">SECURE</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="hero-scroll">
+      <span>Scroll to explore</span>
+      <div class="scroll-arrow">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14m-7-7l7 7 7-7"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <section class="section" id="about">
+    <div class="container">
+      <h2 class="section-title about-title">Password คืออะไร</h2>
+      <p class="section-sub">
+        Password คือรหัสลับที่ใช้ยืนยันตัวตนของผู้ใช้งาน เพื่อป้องกันไม่ให้บุคคลอื่นเข้าถึงข้อมูล
+        บัญชี หรือระบบต่าง ๆ ได้โดยไม่ได้รับอนุญาต
+      </p>
+
+      <div class="grid-3">
+        <div class="card reveal">
+          <div class="icon">🔐</div>
+          <h3>ความหมาย</h3>
+          <p>เป็นข้อมูลลับที่ผู้ใช้ใช้สำหรับเข้าสู่ระบบ เช่น อีเมล โซเชียลมีเดีย ธนาคาร หรือระบบองค์กร</p>
+        </div>
+        <div class="card reveal">
+          <div class="icon">🛡️</div>
+          <h3>ความสำคัญ</h3>
+          <p>ช่วยปกป้องข้อมูลส่วนตัว ลดความเสี่ยงจากการถูกขโมยบัญชี และรักษาความเป็นส่วนตัวของผู้ใช้งาน</p>
+        </div>
+        <div class="card reveal">
+          <div class="icon">💻</div>
+          <h3>การใช้งาน</h3>
+          <p>พบได้ในทุกบริการออนไลน์ เช่น เว็บไซต์ แอปพลิเคชัน โทรศัพท์มือถือ และระบบการเรียนการทำงาน</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="types">
+    <div class="container">
+      <h2 class="section-title">ประเภทของ Password</h2>
+      <p class="section-sub">
+        รหัสผ่านไม่ได้มีแค่แบบดีหรือไม่ดี แต่ยังแบ่งได้ตามลักษณะการตั้งและระดับความปลอดภัย
+      </p>
+
+      <div class="grid-3">
+        <div class="card reveal">
+          <div class="icon">❌</div>
+          <h3>Weak Password</h3>
+          <p>รหัสผ่านที่คาดเดาง่าย เช่น 123456, password, admin หรือวันเกิด ทำให้ถูกโจมตีได้ง่ายมาก</p>
+        </div>
+
+        <div class="card reveal">
+          <div class="icon">✅</div>
+          <h3>Strong Password</h3>
+          <p>รหัสผ่านที่มีทั้งตัวพิมพ์ใหญ่ พิมพ์เล็ก ตัวเลข และอักขระพิเศษ พร้อมมีความยาวเพียงพอ</p>
+        </div>
+
+        <div class="card reveal">
+          <div class="icon">🧠</div>
+          <h3>Passphrase</h3>
+          <p>เป็นรหัสผ่านแบบวลี เช่น MyDogLikesChicken#2026 ซึ่งมักจำง่ายกว่าและยังปลอดภัยได้ถ้ายาวพอ</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tips">
+    <div class="container">
+      <h2 class="section-title">หลักการตั้ง Password ที่ดี</h2>
+      <p class="section-sub">
+        การตั้งรหัสผ่านที่ดีช่วยลดความเสี่ยงจากการถูกเดารหัสหรือถูกเจาะระบบได้อย่างมาก
+      </p>
+
+      <div class="card">
+        <div class="tips">
+          <div class="tip">
+            <strong>1. ใช้ความยาวอย่างน้อย 12 ตัวอักษร</strong>
+            ยิ่งยาวยิ่งปลอดภัย เพราะผู้โจมตีจะใช้เวลามากขึ้นในการเดาหรือสุ่มรหัสผ่าน
+          </div>
+          <div class="tip">
+            <strong>2. ผสมหลายรูปแบบ</strong>
+            ควรมีตัวพิมพ์ใหญ่ ตัวพิมพ์เล็ก ตัวเลข และอักขระพิเศษร่วมกัน
+          </div>
+          <div class="tip">
+            <strong>3. หลีกเลี่ยงข้อมูลส่วนตัว</strong>
+            ไม่ควรใช้ชื่อเล่น วันเกิด เบอร์โทร หรือชื่อแฟน เพราะหาง่ายจากโซเชียลมีเดีย
+          </div>
+          <div class="tip">
+            <strong>4. ไม่ใช้รหัสซ้ำหลายเว็บไซต์</strong>
+            ถ้ารหัสเว็บหนึ่งหลุด บัญชีอื่นที่ใช้รหัสเดียวกันก็จะเสี่ยงตามไปด้วย
+          </div>
+        </div>
+      </div>
+
+      <div class="compare">
+        <div class="card bad">
+          <div class="box-title">ตัวอย่างรหัสผ่านที่ไม่ดี</div>
+          <ul>
+            <li>123456</li>
+            <li>password</li>
+            <li>admin123</li>
+            <li>ชื่อเล่น+วันเกิด</li>
+          </ul>
+        </div>
+        <div class="card good">
+          <div class="box-title">ตัวอย่างรหัสผ่านที่ดี</div>
+          <ul>
+            <li>R9!mP2@xQa7#</li>
+            <li>Sky!Walk_2026#</li>
+            <li>MyCatLoveFish@88</li>
+            <li>BlueMoon#7River!9</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="attacks">
+    <div class="container">
+      <h2 class="section-title">การโจมตีที่เกี่ยวข้องกับ Password</h2>
+      <p class="section-sub">
+        ผู้โจมตีมีหลายวิธีในการพยายามขโมยรหัสผ่านของผู้ใช้ การรู้ทันวิธีเหล่านี้ช่วยให้เราป้องกันตัวได้ดีขึ้น
+      </p>
+
+      <div class="attack-grid">
+        <div class="attack-card reveal">
+          <div class="attack-head">
+            <span class="attack-icon">💥</span>
+            <h4>1. Brute Force Attack</h4>
+          </div>
+          <p>การสุ่มทดลองรหัสผ่านทุกความเป็นไปได้จนกว่าจะถูก โดยใช้พลังประมวลผลของคอมพิวเตอร์/GPU จำนวนมาก</p>
+          <div class="attack-example">
+            <div class="ex-label">ตัวอย่าง: เครื่องมือสุ่มรหัส (pseudo-code)</div>
+<pre><code>for pwd in ["aaaa","aaab","aaac", ... ,"zzzz"]:
+    if try_login("user", pwd) == OK:
+        print("FOUND:", pwd); break</code></pre>
+            <div class="ex-note">รหัส 8 ตัว a–z = 208 พันล้านชุด แต่ GPU แรง ๆ ลองได้หลายพันล้านครั้ง/วินาที</div>
+          </div>
+          <div class="defend"><strong>ป้องกัน:</strong> ใช้รหัสยาว ≥12 ตัว, เปิด rate limit, ใช้ MFA</div>
+        </div>
+
+        <div class="attack-card reveal">
+          <div class="attack-head">
+            <span class="attack-icon">📖</span>
+            <h4>2. Dictionary Attack</h4>
+          </div>
+          <p>ใช้ไฟล์รายการคำที่พบบ่อย (wordlist) เช่น rockyou.txt ที่มีรหัสที่หลุดจริงกว่า 14 ล้านรายการ</p>
+          <div class="attack-example">
+            <div class="ex-label">ตัวอย่าง: รหัสยอดนิยมใน rockyou.txt</div>
+<pre><code>123456
+password
+123456789
+qwerty
+iloveyou
+admin
+welcome
+monkey</code></pre>
+            <div class="ex-note">รหัสเหล่านี้ถูกเดาแตกได้ในเสี้ยววินาที</div>
+          </div>
+          <div class="defend"><strong>ป้องกัน:</strong> หลีกเลี่ยงคำในพจนานุกรม, ใช้ passphrase แบบสุ่ม</div>
+        </div>
+
+        <div class="attack-card reveal">
+          <div class="attack-head">
+            <span class="attack-icon">🎣</span>
+            <h4>3. Phishing</h4>
+          </div>
+          <p>หลอกผู้ใช้ให้กรอกรหัสในหน้าปลอม โดยมักส่งผ่าน Email / SMS / Line ที่เลียนแบบของจริง</p>
+          <div class="attack-example">
+            <div class="ex-label">ตัวอย่าง: อีเมลฟิชชิงปลอมเป็นธนาคาร</div>
+<pre><code>From: security@scb-thai-verify.com
+Subject: บัญชีของคุณถูกระงับ!
+
+เรียน ผู้ใช้งาน,
+กรุณายืนยันตัวตนภายใน 24 ชั่วโมง มิเช่นนั้น
+บัญชีจะถูกปิดถาวร คลิกที่นี่:
+
+https://scb-thai-verify.com/login   ← URL ปลอม</code></pre>
+            <div class="ex-note">สังเกต URL ผิด, ใช้ความกลัวเป็นตัวเร่ง, ไม่มีชื่อจริงของลูกค้า</div>
+          </div>
+          <div class="defend"><strong>ป้องกัน:</strong> ตรวจ URL ทุกครั้ง, ไม่กดลิงก์จากอีเมลที่ไม่รู้จัก</div>
+        </div>
+
+        <div class="attack-card reveal">
+          <div class="attack-head">
+            <span class="attack-icon">♻️</span>
+            <h4>4. Credential Stuffing</h4>
+          </div>
+          <p>เมื่อเว็บ A ถูกแฮ็กและรหัสหลุด ผู้โจมตีจะนำคู่ email/password ไปลองล็อกอินกับเว็บ B, C, D เพราะคนส่วนใหญ่ใช้รหัสซ้ำ</p>
+          <div class="attack-example">
+            <div class="ex-label">ตัวอย่างจริง: Disney+ (2019)</div>
+<pre><code>ผู้ใช้กว่าหลายพันบัญชีถูกขโมย ทั้งที่ Disney+
+ไม่ได้ถูกแฮ็กเลย — เป็นเพราะผู้ใช้นำรหัสจากเว็บอื่น
+ที่เคยหลุด มาใช้ซ้ำกับ Disney+</code></pre>
+          </div>
+          <div class="defend"><strong>ป้องกัน:</strong> ห้ามใช้รหัสซ้ำ! ใช้ Password Manager ช่วยจำ</div>
+        </div>
+
+        <div class="attack-card reveal">
+          <div class="attack-head">
+            <span class="attack-icon">⌨️</span>
+            <h4>5. Keylogger</h4>
+          </div>
+          <p>มัลแวร์ที่ฝังในเครื่องเหยื่อ คอยบันทึกทุกการกดแป้นพิมพ์แล้วส่งกลับให้ผู้โจมตี</p>
+          <div class="attack-example">
+            <div class="ex-label">ตัวอย่าง: Log ที่ถูกบันทึก</div>
+<pre><code>[09:23:11] facebook.com → user: somchai99
+[09:23:18] facebook.com → pass: MyDog2020!
+[09:24:02] scb.co.th → user: 1234567890
+[09:24:10] scb.co.th → pass: BankPass#88</code></pre>
+          </div>
+          <div class="defend"><strong>ป้องกัน:</strong> ติดตั้ง Antivirus, ไม่โหลดโปรแกรมเถื่อน, ใช้ MFA</div>
+        </div>
+
+        <div class="attack-card reveal">
+          <div class="attack-head">
+            <span class="attack-icon">🌈</span>
+            <h4>6. Rainbow Table Attack</h4>
+          </div>
+          <p>ใช้ตารางที่คำนวณค่า hash ของรหัสไว้ล่วงหน้านับล้านชุด เพื่อย้อนหา plaintext จาก hash ที่หลุดมา</p>
+          <div class="attack-example">
+            <div class="ex-label">ตัวอย่าง: MD5 ที่ค้นเจอใน rainbow table</div>
+<pre><code>5f4dcc3b5aa765d61d8327deb882cf99  →  password
+e10adc3949ba59abbe56e057f20f883e  →  123456
+25d55ad283aa400af464c76d713c07ad  →  12345678</code></pre>
+          </div>
+          <div class="defend"><strong>ป้องกัน:</strong> ฝั่งระบบควรใช้ bcrypt/argon2 + salt ไม่ใช้ MD5/SHA1 เปล่า</div>
+        </div>
+
+        <div class="attack-card reveal">
+          <div class="attack-head">
+            <span class="attack-icon">👁️</span>
+            <h4>7. Shoulder Surfing</h4>
+          </div>
+          <p>การแอบดูรหัสผ่านจากด้านหลังขณะที่เหยื่อกำลังพิมพ์ พบบ่อยในที่สาธารณะ เช่น ตู้ ATM, ร้านกาแฟ</p>
+          <div class="defend"><strong>ป้องกัน:</strong> บังหน้าจอเวลาพิมพ์, ใช้ฟิล์มกันมอง, ระวังกล้องวงจรปิด</div>
+        </div>
+
+        <div class="attack-card reveal">
+          <div class="attack-head">
+            <span class="attack-icon">🧠</span>
+            <h4>8. Social Engineering</h4>
+          </div>
+          <p>หลอกถามรหัสตรง ๆ โดยปลอมตัวเป็นเจ้าหน้าที่ IT, ธนาคาร, หรือคนรู้จัก</p>
+          <div class="attack-example">
+            <div class="ex-label">ตัวอย่างบทสนทนา</div>
+<pre><code>โจร: "สวัสดีครับ ผม IT บริษัทนะครับ ระบบมีปัญหา
+       ขอ password ชั่วคราวเพื่อรีเซ็ตให้หน่อย"
+เหยื่อ: "ได้ค่ะ รหัสคือ ..."</code></pre>
+            <div class="ex-note">แผนก IT จริง ๆ จะไม่ขอรหัสผ่านของผู้ใช้เด็ดขาด</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="generator">
+    <div class="container">
+      <h2 class="section-title">Password Generator</h2>
+      <p class="section-sub">
+        เครื่องมือสร้างรหัสผ่านแบบสุ่ม สามารถกำหนดความยาวและเงื่อนไขได้ เช่น พิมพ์ใหญ่ พิมพ์เล็ก ตัวเลข และอักขระพิเศษ
+      </p>
+
+      <div class="generator-wrap">
+        <div class="card reveal">
+          <div class="field">
+            <label class="label" for="length">ความยาว: <span id="lengthValue">16</span> ตัวอักษร</label>
+            <input class="range" type="range" id="length" value="16" min="6" max="64">
+          </div>
+
+          <div class="checks">
+            <label class="check"><input type="checkbox" id="upper" checked> <span>ตัวพิมพ์ใหญ่ (A-Z)</span></label>
+            <label class="check"><input type="checkbox" id="lower" checked> <span>ตัวพิมพ์เล็ก (a-z)</span></label>
+            <label class="check"><input type="checkbox" id="number" checked> <span>ตัวเลข (0-9)</span></label>
+            <label class="check"><input type="checkbox" id="symbol" checked> <span>อักขระพิเศษ (!@#$)</span></label>
+            <label class="check"><input type="checkbox" id="excludeSimilar"> <span>ตัด ตัวที่คล้ายกัน (1lI0O)</span></label>
+            <label class="check"><input type="checkbox" id="noRepeat"> <span>ห้ามตัวอักษรซ้ำติดกัน</span></label>
+          </div>
+
+          <div class="result-row">
+            <div class="result-box" id="passwordResult">กดปุ่มเพื่อสร้างรหัสผ่าน</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="generatePassword()">⚡ Generate</button>
+            <button class="btn btn-secondary" onclick="copyPassword()">📋 Copy</button>
+            <button class="btn btn-secondary" onclick="saveToVault()">💾 Save to Vault</button>
+          </div>
+
+          <div class="entropy-box">
+            <div class="entropy-row">
+              <span>Entropy</span>
+              <span id="entropyValue">0 bits</span>
+            </div>
+            <div class="entropy-bar"><div class="entropy-fill" id="entropyFill"></div></div>
+            <div class="entropy-row">
+              <span>เวลาเดา (offline GPU):</span>
+              <span id="crackTime">—</span>
+            </div>
+          </div>
+
+          <div class="mini-text" id="genMessage" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card reveal">
+          <h3 style="margin-bottom:10px;">🔐 แนวคิดของตัวสร้าง</h3>
+          <p style="color:var(--muted);margin-bottom:14px;">
+            ใช้ <code>crypto.getRandomValues()</code> ซึ่งเป็น CSPRNG (Cryptographically Secure
+            Pseudorandom Number Generator) ของเบราว์เซอร์ ปลอดภัยกว่า <code>Math.random()</code>
+            เพราะคาดเดาผลลัพธ์ไม่ได้
+          </p>
+          <ul>
+            <li>บังคับให้มีครบทุกประเภทที่เลือก</li>
+            <li>ตัดอักขระที่คล้ายกันได้ ลดการสับสน</li>
+            <li>คำนวณ Entropy เป็น bits เพื่อบอกความแข็งแรง</li>
+            <li>บันทึกเข้า Password Vault ได้ในคลิกเดียว</li>
+          </ul>
+          <div class="info-box">
+            <strong>💡 Entropy ≥ 80 bits</strong> = ปลอดภัยมากสำหรับยุคปัจจุบัน
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="checker">
+    <div class="container">
+      <h2 class="section-title">Password Strength Checker</h2>
+      <p class="section-sub">
+        พิมพ์รหัสผ่านของคุณลงไป ระบบจะประเมินความแข็งแรงแบบง่าย ๆ จากความยาวและองค์ประกอบของรหัสผ่าน
+      </p>
+
+      <div class="grid-2">
+        <div class="card strength-card">
+          <label class="label" for="checkPassword">กรอกรหัสผ่านที่ต้องการตรวจสอบ</label>
+          <input class="input" type="text" id="checkPassword" placeholder="พิมพ์รหัสผ่านที่นี่..." oninput="checkStrength()">
+          <div class="meter">
+            <div class="meter-fill" id="meterFill"></div>
+          </div>
+          <div class="status" id="strengthText">สถานะ: ยังไม่ได้กรอกข้อมูล</div>
+
+          <div class="criteria">
+            <div id="c1">อย่างน้อย 8 ตัวอักษร</div>
+            <div id="c2">มีตัวพิมพ์ใหญ่</div>
+            <div id="c3">มีตัวพิมพ์เล็ก</div>
+            <div id="c4">มีตัวเลข</div>
+            <div id="c5">มีอักขระพิเศษ</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:12px;">การอ่านผลลัพธ์</h3>
+          <ul>
+            <li><strong style="color:white;">Weak</strong> = รหัสผ่านสั้นหรือคาดเดาง่าย</li>
+            <li><strong style="color:white;">Medium</strong> = เริ่มมีความหลากหลาย แต่ยังควรปรับปรุง</li>
+            <li><strong style="color:white;">Strong</strong> = ความยาวดี และมีองค์ประกอบหลากหลาย</li>
+          </ul>
+          <p style="color:var(--muted);margin-top:12px;">
+            หมายเหตุ: ตัวตรวจนี้เป็นการประเมินเบื้องต้น ไม่ใช่มาตรฐานระดับองค์กร
+            แต่เหมาะกับการเรียนรู้และใช้งานในโปรเจกต์การศึกษา
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="mfa">
+    <div class="container">
+      <h2 class="section-title">Multi-Factor Authentication (MFA)</h2>
+      <p class="section-sub">
+        แม้จะมีรหัสผ่านที่ดี แต่ในปัจจุบัน Password อย่างเดียวอาจยังไม่พอ MFA จึงช่วยเพิ่มความปลอดภัยอีกชั้นหนึ่ง
+      </p>
+
+      <div class="mfa-box">
+        <p style="color:#f3f7ff;font-size:18px;">
+          MFA คือการยืนยันตัวตนมากกว่า 1 ขั้นตอน เช่น ใช้รหัสผ่านร่วมกับ OTP หรือแอปยืนยันตัวตน
+          ทำให้แม้รหัสผ่านจะหลุด ผู้โจมตีก็ยังเข้าสู่ระบบได้ยากขึ้น
+        </p>
+
+        <div class="mfa-steps">
+          <div class="step">
+            <div class="num">1</div>
+            <h3 style="margin-bottom:8px;">สิ่งที่คุณรู้</h3>
+            <p style="color:var(--muted);">เช่น Password หรือ PIN</p>
+          </div>
+          <div class="step">
+            <div class="num">2</div>
+            <h3 style="margin-bottom:8px;">สิ่งที่คุณมี</h3>
+            <p style="color:var(--muted);">เช่น โทรศัพท์มือถือ, OTP, Authenticator App</p>
+          </div>
+          <div class="step">
+            <div class="num">3</div>
+            <h3 style="margin-bottom:8px;">สิ่งที่คุณเป็น</h3>
+            <p style="color:var(--muted);">เช่น ลายนิ้วมือ หรือใบหน้า</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="manager">
+    <div class="container">
+      <h2 class="section-title">🔐 Password Manager (Vault)</h2>
+      <p class="section-sub">
+        เก็บรหัสผ่านของคุณอย่างปลอดภัยใน Vault ที่เข้ารหัสด้วย <strong>AES-GCM 256-bit</strong>
+        โดยใช้ Master Password ของคุณเป็นกุญแจ ข้อมูลถูกเก็บใน <strong>IndexedDB</strong> (ฐานข้อมูลในเบราว์เซอร์)
+        แต่ละรายการเข้ารหัสแยกอิสระ ไม่ส่งออกไปไหน
+      </p>
+
+      <div class="vault-wrap">
+        <!-- Lock Screen -->
+        <div class="card vault-lock reveal" id="vaultLock">
+          <div class="vault-icon">🔒</div>
+          <h3 id="vaultLockTitle">เปิด Vault ของคุณ</h3>
+          <p style="color:var(--muted); margin-bottom:18px;" id="vaultLockHint">
+            Vault จะใช้งานได้เมื่อเข้าสู่ระบบ ข้อมูลทั้งหมดเข้ารหัสด้วย AES-256-GCM บน server
+          </p>
+          <div class="btn-row" style="margin-top:14px; justify-content:center;">
+            <button class="btn btn-primary" onclick="unlockVault()">🔓 เปิด Vault</button>
+            <button class="btn btn-secondary" onclick="resetVault()">🗑 ลบทั้งหมด</button>
+          </div>
+          <div class="vault-msg" id="vaultMsg"></div>
+        </div>
+
+        <!-- Vault Open -->
+        <div class="vault-open" id="vaultOpen" style="display:none;">
+          <div class="card reveal">
+            <div class="vault-header">
+              <div>
+                <h3>📂 Vault ของคุณ</h3>
+                <p style="color:var(--muted); font-size:14px;">
+                  มี <span id="vaultCount">0</span> รายการ
+                </p>
+              </div>
+              <button class="btn btn-secondary" onclick="lockVault()">🔒 Lock</button>
+            </div>
+
+            <div class="vault-form">
+              <div class="vault-grid">
+                <input type="text" id="newSite" class="input" placeholder="ชื่อเว็บไซต์ / บริการ">
+                <input type="text" id="newUser" class="input" placeholder="Username / Email">
+                <div class="vault-input-row">
+                  <input type="password" id="newPass" class="input" placeholder="Password">
+                  <button class="eye-btn" onclick="togglePassword('newPass', this)">👁</button>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-secondary" onclick="fillFromGenerator()">⚡ ใช้รหัสจาก Generator</button>
+                <button class="btn btn-primary" onclick="addToVault()">➕ บันทึก</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card reveal" id="vaultListCard">
+            <div class="vault-search">
+              <input type="text" id="vaultSearch" class="input" placeholder="🔍 ค้นหา..." oninput="renderVault()">
+            </div>
+            <div id="vaultList" class="vault-list"></div>
+          </div>
+        </div>
+
+        <div class="card reveal vault-info">
+          <h3>🛡️ เกี่ยวกับการเข้ารหัส</h3>
+          <ul>
+            <li><strong>PBKDF2-SHA256</strong> 250,000 รอบ → สร้างกุญแจจาก Master Password</li>
+            <li><strong>AES-GCM 256-bit</strong> → เข้ารหัสข้อมูลแบบ authenticated encryption</li>
+            <li><strong>Random Salt + IV</strong> → ทุก vault มีค่าเฉพาะตัว</li>
+            <li>ข้อมูลทั้งหมดถูก<strong>เข้ารหัสก่อนเก็บลง IndexedDB</strong> (ฐานข้อมูลจริง)</li>
+            <li>ไม่มีการส่งข้อมูลออกจากเครื่องของคุณเลย</li>
+          </ul>
+          <div class="info-box" style="margin-top:14px;">
+            ⚠️ <strong>หากลืม Master Password จะไม่สามารถกู้คืนข้อมูลได้</strong>
+            เพราะระบบไม่ได้เก็บ Master Password ไว้
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+  <div class="footer-container">
+    <div class="footer-top">
+      <h3 class="footer-title">© 2026 PasswordHub | ผู้จัดทำโครงงาน</h3>
+      <p class="footer-subtitle">จัดทำโดย</p>
+    </div>
+
+    <div class="footer-members">
+      <div class="member-card">
+        <span class="member-id">68002526</span>
+        <span class="member-name">นายธนัชภูรินทร์ แก้วลี</span>
+      </div>
+
+      <div class="member-card">
+        <span class="member-id">68004235</span>
+        <span class="member-name">นายอุกฤษฏ์ พึ่งหวาน</span>
+      </div>
+
+      <div class="member-card">
+        <span class="member-id">68064633</span>
+        <span class="member-name">นายณัฐขจร สุวรรณ์</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+  <button class="top-btn" id="topBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+  <script src="script.js"></script>
+  <script src="auth.js"></script>
+  <div id="screenFlash" class="screen-flash"></div>
+  <div id="toast" class="toast"></div>
+</body>
+</html>
